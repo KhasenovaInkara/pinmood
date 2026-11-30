@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PinMood · аналитика отзывов Pinduoduo</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <!-- ============ HEADER ============ -->
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="#" data-tab-link="single">
+        <img src="assets/logo.svg" alt="" class="brand__logo" />
+        <span class="brand__name">Pin<b>Mood</b></span>
+        <span class="brand__tag">拼多多 · BERT</span>
+      </a>
+      <div class="status" id="status" title="Статус сервера">
+        <span class="status__dot"></span>
+        <span class="status__text">подключаюсь…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="hero__stickers" aria-hidden="true">
+        <span style="--x:6%;--y:18%;--d:0s">🍓</span>
+        <span style="--x:88%;--y:10%;--d:1.2s">🛍️</span>
+        <span style="--x:93%;--y:70%;--d:2.1s">💬</span>
+        <span style="--x:2%;--y:78%;--d:.6s">✨</span>
+      </div>
+      <p class="hero__eyebrow">Глубокое обучение · анализ тональности</p>
+      <h1 class="hero__title">Что на самом деле думают <span class="grad">покупатели 拼多多</span>?</h1>
+      <p class="hero__sub">Дообученная китайская BERT читает отзывы, сравнивается с TF-IDF&nbsp;+&nbsp;LogReg
+        и переводит проблемные отзывы на русский.</p>
+      <div class="chips">
+        <span class="chip">🧠 <b id="heroModel">BERT</b></span>
+        <span class="chip">🎯 2 класса: позитив / негатив</span>
+        <span class="chip">🇨🇳 → 🇷🇺 перевод</span>
+        <span class="chip">📊 CSV-аналитика</span>
+      </div>
+    </section>
+
+    <!-- ============ TABS ============ -->
+    <nav class="tabs" role="tablist">
+      <span class="tabs__glider"></span>
+      <button class="tab is-active" data-tab="single" role="tab">💬 Один отзыв</button>
+      <button class="tab" data-tab="batch" role="tab">📦 Пакетный CSV</button>
+      <button class="tab" data-tab="about" role="tab">🧪 О модели</button>
+    </nav>
+
+    <!-- ============ TAB: SINGLE ============ -->
+    <section class="panel is-active" id="tab-single">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card__head">
+            <h2>Отзыв на китайском</h2>
+            <span class="muted small" id="charCount">0 / 5000</span>
+          </div>
+          <textarea id="reviewInput" maxlength="5000" rows="7"
+            placeholder="例如：质量非常好，物流也很快，下次还会回购！&#10;&#10;Вставьте отзыв или нажмите на пример ниже 👇"></textarea>
+
+          <p class="label">Быстрые примеры</p>
+          <div class="examples" id="examples"></div>
+
+          <div class="switches">
+            <label class="switch"><input type="checkbox" id="optTranslate" checked /><span class="switch__ui"></span> Перевести на русский</label>
+            <label class="switch"><input type="checkbox" id="optCompare" checked /><span class="switch__ui"></span> Сравнить с бейзлайном</label>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" id="btnPredict">
+              <span class="btn__label">Анализировать ✨</span>
+            </button>
+            <button class="btn btn--ghost" id="btnClear" title="Очистить">Очистить</button>
+            <span class="muted small hint">Ctrl + Enter</span>
+          </div>
+        </div>
+
+        <div class="card result" id="resultCard">
+          <div class="empty" id="resultEmpty">
+            <div class="mascot">🍓</div>
+            <p class="empty__title">Жду отзыв</p>
+            <p class="muted">Вставьте текст или выберите пример, и модель покажет тональность и уверенность.</p>
+          </div>
+
+          <div class="loading hidden" id="resultLoading">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <p class="muted">BERT читает иероглифы…</p>
+          </div>
+
+          <div class="hidden" id="resultBody">
+            <div class="result__top">
+              <div class="result__emoji" id="resEmoji">😊</div>
+              <div class="result__main">
+                <span class="badge" id="resBadge">Позитив</span>
+                <p class="result__caption" id="resCaption">Покупатель доволен</p>
+              </div>
+              <div class="ring" id="resRing" style="--p:90">
+                <span id="resConf">90%</span>
+                <small>уверенность</small>
+              </div>
+            </div>
+
+            <div class="probs" id="resProbs"></div>
+
+            <div class="translation" id="resTranslation">
+              <div class="translation__head">
+                <span>🇷🇺 Перевод</span>
+                <button class="icon-btn" id="btnCopyTr" title="Скопировать">⧉</button>
+              </div>
+              <p id="resTrText"></p>
+              <span class="tiny muted" id="resTrSource"></span>
+            </div>
+
+            <div class="compare hidden" id="resCompare"></div>
+            <p class="meta" id="resMeta"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB: BATCH ============ -->
+    <section class="panel" id="tab-batch">
+      <div class="card">
+        <div class="upload">
+          <label class="drop" id="drop">
+            <input type="file" id="fileInput" accept=".csv,text/csv" hidden />
+            <div class="drop__icon">📄</div>
+            <p class="drop__title">Перетащите сюда <b>.csv</b> с отзывами</p>
+            <p class="muted small">или нажмите, чтобы выбрать файл · UTF-8 / GBK · до 20 000 строк</p>
+            <div class="file-chip hidden" id="fileChip"></div>
+          </label>
+
+          <div class="upload__side">
+            <label class="field">
+              <span class="label">Колонка с текстом отзыва</span>
+              <select id="colSelect"><option value="">✨ Определить автоматически</option></select>
+            </label>
+            <label class="field">
+              <span class="label">Сколько «красных флагов» показать</span>
+              <select id="topN"><option>5</option><option selected>10</option><option>20</option><option>30</option></select>
+            </label>
+            <label class="switch"><input type="checkbox" id="batchTranslate" checked /><span class="switch__ui"></span> Переводить проблемные отзывы</label>
+            <div class="actions">
+              <button class="btn btn--primary" id="btnBatch" disabled><span class="btn__label">Запустить анализ 🚀</span></button>
+              <a class="btn btn--ghost" id="btnSample" href="#" download>⬇ Пример CSV</a>
+            </div>
+          </div>
+        </div>
+        <div class="progress hidden" id="batchProgress"><span></span></div>
+      </div>
+
+      <div id="batchResults" class="hidden">
+        <div class="kpis">
+          <div class="kpi"><span class="kpi__icon">🧾</span><p class="kpi__label">Всего отзывов</p><p class="kpi__value" id="kTotal">0</p><p class="kpi__sub" id="kTotalSub"></p></div>
+          <div class="kpi kpi--pos"><span class="kpi__icon">💚</span><p class="kpi__label">Позитив</p><p class="kpi__value" id="kPos">0%</p><p class="kpi__sub" id="kPosSub"></p></div>
+          <div class="kpi kpi--neg"><span class="kpi__icon">🚩</span><p class="kpi__label">Негатив</p><p class="kpi__value" id="kNeg">0%</p><p class="kpi__sub" id="kNegSub"></p></div>
+          <div class="kpi kpi--idx"><span class="kpi__icon">🍓</span><p class="kpi__label">Индекс доверия</p><p class="kpi__value" id="kIdx">0</p>
+            <div class="kpi__bar"><span id="kIdxBar"></span></div></div>
+        </div>
+
+        <div class="grid-2 charts">
+          <div class="card">
+            <div class="card__head"><h2>Распределение тональности</h2></div>
+            <div class="chart-box"><canvas id="donutChart"></canvas><div class="fallback-chart" id="donutFallback"></div></div>
+          </div>
+          <div class="card">
+            <div class="card__head"><h2>Вероятность негатива</h2><span class="muted small">гистограмма по отзывам</span></div>
+            <div class="chart-box"><canvas id="histChart"></canvas><div class="fallback-chart" id="histFallback"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__head">
+            <h2>🚩 Красные флаги</h2>
+            <span class="muted small">самые уверенные негативные отзывы</span>
+          </div>
+          <div class="flags" id="flags"></div>
+        </div>
+
+        <div class="card">
+          <div class="card__head">
+            <h2>Все отзывы</h2>
+            <div class="row-gap">
+              <a class="btn btn--soft btn--sm" id="dlCsv" href="#">⬇ CSV</a>
+              <a class="btn btn--soft btn--sm" id="dlJson" href="#">⬇ JSON</a>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="seg" id="filterSeg">
+              <button class="is-active" data-f="all">Все</button>
+              <button data-f="positive">Позитив</button>
+              <button data-f="negative">Негатив</button>
+              <button data-f="neutral">Спорные</button>
+            </div>
+            <input class="search" id="search" placeholder="🔎 Поиск по тексту…" />
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>#</th><th>Отзыв</th><th>Тональность</th><th>P(негатив)</th></tr></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+          <div class="center"><button class="btn btn--ghost btn--sm hidden" id="btnMore">Показать ещё</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB: ABOUT ============ -->
+    <section class="panel" id="tab-about">
+      <div class="notice hidden" id="demoNotice"></div>
+
+      <div class="grid-2" id="modelCards"></div>
+
+      <div class="grid-2 charts">
+        <div class="card">
+          <div class="card__head"><h2>Метрики на test</h2><span class="muted small">Baseline vs BERT</span></div>
+          <div class="chart-box"><canvas id="cmpChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card__head"><h2>Обучение BERT</h2><span class="muted small">loss и val F1 по эпохам</span></div>
+          <div class="chart-box"><canvas id="histTrainChart"></canvas>
+            <div class="empty empty--sm hidden" id="noHistory"><div class="mascot">⏳</div><p class="muted">Появится после обучения BERT в Colab</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h2>Матрицы ошибок и графики из экспериментов</h2></div>
+        <div class="gallery" id="gallery"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card__head"><h2>✅ Удачные предсказания</h2><span class="muted small" id="exModel"></span></div>
+          <div class="ex-list" id="exGood"></div>
+        </div>
+        <div class="card">
+          <div class="card__head"><h2>🧐 Разбор ошибок</h2></div>
+          <div class="ex-list" id="exBad"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h2>Пайплайн проекта</h2></div>
+        <ol class="pipeline">
+          <li><b>Данные</b><span>Online Shopping 10 Cats, ~62k отзывов</span></li>
+          <li><b>Очистка</b><span>пустые, дубли, HTML/URL, шум, конфликтные метки</span></li>
+          <li><b>Сплит</b><span>80 / 10 / 10, стратификация</span></li>
+          <li><b>Baseline</b><span>TF-IDF char_wb (1–3) + LogReg</span></li>
+          <li><b>BERT</b><span>chinese-roberta-wwm-ext, weighted CE</span></li>
+          <li><b>FastAPI</b><span>/health · /api/predict · /api/predict-batch</span></li>
+          <li><b>UI</b><span>вы здесь 🍓</span></li>
+        </ol>
+        <p class="muted small" id="datasetInfo"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <span>PinMood · курсовой проект по глубокому обучению</span>
+    <a href="/docs" target="_blank" id="docsLink">API docs ↗</a>
+  </footer>
+
+  <div class="toasts" id="toasts"></div>
+</body>
+</html>

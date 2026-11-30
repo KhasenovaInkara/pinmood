@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+saved_model/*
+!saved_model/README.md
+data/raw/*.csv
+data/processed/*.csv
+.ipynb_checkpoints/
+
+# archives / artifacts
+*.zip
+*.docx

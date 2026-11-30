@@ -1,0 +1,241 @@
+{
+  "dataset": {
+    "name": "Online Shopping 10 Cats",
+    "is_demo": false,
+    "path": "online_shopping_10_cats.csv",
+    "classes": [
+      "negative",
+      "positive"
+    ],
+    "split": "80/10/10 (stratified, seed=42)",
+    "n_train": 50144,
+    "n_val": 6268,
+    "n_test": 6269,
+    "raw_rows": 62774,
+    "after_clean": 62766,
+    "after_dedup": 62681,
+    "class_counts": {
+      "negative": 31008,
+      "positive": 31673
+    }
+  },
+  "baseline": {
+    "accuracy": 0.9336,
+    "precision": 0.9336,
+    "recall": 0.9336,
+    "macro_f1": 0.9336,
+    "confusion_matrix": [
+      [
+        2892,
+        209
+      ],
+      [
+        207,
+        2961
+      ]
+    ],
+    "val_macro_f1": 0.9384,
+    "confusion_image": "baseline_confusion.png",
+    "examples": {
+      "correct": [
+        {
+          "text": "差评 很不好 真垃圾 再也不买了",
+          "true": "negative",
+          "pred": "negative",
+          "confidence": 1.0
+        },
+        {
+          "text": "垃圾 不取屑 太垃圾了 假货",
+          "true": "negative",
+          "pred": "negative",
+          "confidence": 1.0
+        },
+        {
+          "text": "一无商标,二发货慢,三还是假货,差评都没你垃圾",
+          "true": "negative",
+          "pred": "negative",
+          "confidence": 1.0
+        },
+        {
+          "text": "垃圾自营店,买的时候联系客服没人,要个纸张发票难死了还得自己t出运费,买了这么多东西,这次第一次给差评,没发票卖个毛线啊,坑人的玩意,东西也不咋地,垃圾死了,一星都是给快递的",
+          "true": "negative",
+          "pred": "negative",
+          "confidence": 1.0
+        },
+        {
+          "text": "很好,服务很好,环境很好,价格也还不错,很满意",
+          "true": "positive",
+          "pred": "positive",
+          "confidence": 1.0
+        },
+        {
+          "text": "差差差,不值",
+          "true": "negative",
+          "pred": "negative",
+          "confidence": 1.0
+        }
+      ],
+      "errors": [
+        {
+          "text": "质量不错,穿上很舒服,料子很好,大小合适,老公很喜欢",
+          "true": "negative",
+          "pred": "positive",
+          "confidence": 0.9983
+        },
+        {
+          "text": "房间有点旧,整体感觉还不错,早餐也还好。",
+          "true": "negative",
+          "pred": "positive",
+          "confidence": 0.9977
+        },
+        {
+          "text": "很满意,质量不错",
+          "true": "negative",
+          "pred": "positive",
+          "confidence": 0.9972
+        },
+        {
+          "text": "质量一般,不知道黑色会不会洗的时候褪色,还没穿,发货很慢,退款了才发货出来,无语",
+          "true": "positive",
+          "pred": "negative",
+          "confidence": 0.9962
+        },
+        {
+          "text": "大小没有想象中的那么大,比较一般,去超市随便挑挑拣拣都是这样的,发货也没那么快,因为有一个缺货给拆了订单结果还是多等了一天,耽误了发货时间客服还怪我的问题?我又不知道你们什么东西缺货 都不能主动找客户告知吗,我难道一早下单还要不停的刷新订单看你们缺货么?",
+          "true": "positive",
+          "pred": "negative",
+          "confidence": 0.9953
+        },
+        {
+          "text": "可以,比超市便宜,用起来香香的",
+          "true": "negative",
+          "pred": "positive",
+          "confidence": 0.9951
+        }
+      ]
+    }
+  },
+  "bert": {
+    "accuracy": 0.9507,
+    "precision": 0.9507,
+    "recall": 0.9507,
+    "macro_f1": 0.9507,
+    "confusion_matrix": [
+      [
+        2943,
+        158
+      ],
+      [
+        151,
+        3017
+      ]
+    ],
+    "checkpoint": "hfl/chinese-roberta-wwm-ext",
+    "epochs": 3,
+    "max_len": 128,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "best_val_f1": 0.9561,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.213,
+        "val_loss": 0.1412,
+        "val_f1": 0.9536
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.1173,
+        "val_loss": 0.1534,
+        "val_f1": 0.9528
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.0738,
+        "val_loss": 0.1724,
+        "val_f1": 0.9561
+      }
+    ],
+    "curves_image": "bert_curves.png",
+    "confusion_image": "bert_confusion.png",
+    "examples": {
+      "correct": [
+        {
+          "text": "差评和图片看起来差远了大裤脚掉色 本想一分钱一分货不直!",
+          "true": "negative",
+          "pred": "negative",
+          "confidence": 0.9996
+        },
+        {
+          "text": "差评,一个东西送了快十天才到",
+          "true": "negative",
+          "pred": "negative",
+          "confidence": 0.9996
+        },
+        {
+          "text": "一天一个波动,一个多月就坏了,只能返厂,差评",
+          "true": "negative",
+          "pred": "negative",
+          "confidence": 0.9996
+        },
+        {
+          "text": "打开一看,发霉,还霉稀了,必须差评",
+          "true": "negative",
+          "pred": "negative",
+          "confidence": 0.9996
+        },
+        {
+          "text": "很差劲,标准的泡房,各种声音,前台态度超级差",
+          "true": "negative",
+          "pred": "negative",
+          "confidence": 0.9996
+        },
+        {
+          "text": "差差差,不值",
+          "true": "negative",
+          "pred": "negative",
+          "confidence": 0.9995
+        }
+      ],
+      "errors": [
+        {
+          "text": "平板本身不错,待机时间,使用时间都还可以。分辨率也挺不错的。",
+          "true": "negative",
+          "pred": "positive",
+          "confidence": 0.999
+        },
+        {
+          "text": "可以可以一般般可以一般般",
+          "true": "positive",
+          "pred": "negative",
+          "confidence": 0.9989
+        },
+        {
+          "text": "3、外观及尺寸:首先说16:9的屏幕比例乍一看确实不舒服,但确能很好的控制体积,给人的感觉不像过去16:10那样的傻大个儿了。外观要比图片上看上去要好看很多。键盘是浮萍式的,个人很喜欢这种设计。",
+          "true": "negative",
+          "pred": "positive",
+          "confidence": 0.9989
+        },
+        {
+          "text": "第一次在京东超市买水果苹果都焉了还在卖,个头还特别小,以后还是在 超市买吧,体积起码有两倍大,还便宜",
+          "true": "negative",
+          "pred": "positive",
+          "confidence": 0.9988
+        },
+        {
+          "text": "这个型号还真难抢,性价比相当的高。买回来直接上Vista系统非常完美,没有驱动问题。",
+          "true": "negative",
+          "pred": "positive",
+          "confidence": 0.9988
+        },
+        {
+          "text": "有点重,但是挺时尚的。能有操作系统那就是太完美了,刚买完这款,T6600的那款也就4799了,感觉这款应该没有那款好!",
+          "true": "negative",
+          "pred": "positive",
+          "confidence": 0.9987
+        }
+      ]
+    }
+  },
+  "comparison_image": "comparison.png"
+}

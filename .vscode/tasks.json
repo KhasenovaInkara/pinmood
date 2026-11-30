@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1. Создать .venv и установить зависимости",
+      "type": "shell",
+      "windows": { "command": "if (!(Test-Path .venv)) { py -3 -m venv .venv }; .\\.venv\\Scripts\\python -m pip install --upgrade pip; .\\.venv\\Scripts\\pip install -r requirements.txt" },
+      "osx": { "command": "[ -d .venv ] || python3 -m venv .venv; ./.venv/bin/pip install --upgrade pip && ./.venv/bin/pip install -r requirements.txt" },
+      "linux": { "command": "[ -d .venv ] || python3 -m venv .venv; ./.venv/bin/pip install --upgrade pip && ./.venv/bin/pip install -r requirements.txt" },
+      "problemMatcher": []
+    },
+    {
+      "label": "2. Запустить сервер",
+      "type": "shell",
+      "windows": { "command": ".\\.venv\\Scripts\\python -m uvicorn backend.app.main:app --reload --port 8000" },
+      "osx": { "command": "./.venv/bin/python -m uvicorn backend.app.main:app --reload --port 8000" },
+      "linux": { "command": "./.venv/bin/python -m uvicorn backend.app.main:app --reload --port 8000" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "3. Обучить бейзлайн",
+      "type": "shell",
+      "windows": { "command": ".\\.venv\\Scripts\\python ml/train_baseline.py" },
+      "osx": { "command": "./.venv/bin/python ml/train_baseline.py" },
+      "linux": { "command": "./.venv/bin/python ml/train_baseline.py" },
+      "problemMatcher": []
+    }
+  ]
+}
